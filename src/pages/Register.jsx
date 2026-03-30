@@ -7,17 +7,25 @@ import toast from 'react-hot-toast';
 const Register = () => {
     const [formData, setFormData] = useState({ fullName: '', email: '', phone: '', password: '' });
     const [loading, setLoading] = useState(false);
+    const [errorMsg, setErrorMsg] = useState('');
     const navigate = useNavigate();
 
     const handleRegister = async (e) => {
         e.preventDefault();
         setLoading(true);
+        setErrorMsg('');
         try {
             await api.post('/Auth/register', formData);
             toast.success('Đăng ký tài khoản thành công! Vui lòng đăng nhập.');
             setTimeout(() => navigate('/login'), 2000);
         } catch (error) {
-            // Error toast is handled by api.js
+            // Catching backend validation errors to show directly on UI
+            if (error.response && error.response.data) {
+                const msg = typeof error.response.data === 'string' 
+                            ? error.response.data 
+                            : (error.response.data.title || "Có lỗi xảy ra, vui lòng thử lại.");
+                setErrorMsg(msg);
+            }
         } finally {
             setLoading(false);
         }
@@ -35,6 +43,12 @@ const Register = () => {
                 <div className="relative">
                     <h2 className="text-3xl font-bold mb-2 text-center">Tạo tài khoản</h2>
                     <p className="text-gray-400 text-center mb-8 text-sm">Bắt đầu trải nghiệm đặt sân hiện đại nhất</p>
+
+                    {errorMsg && (
+                        <div className="bg-red-500/10 border border-red-500/50 text-red-500 font-medium text-sm p-4 rounded-xl mb-6 text-center animate-in fade-in zoom-in duration-300">
+                            {errorMsg}
+                        </div>
+                    )}
 
                     <form onSubmit={handleRegister} className="space-y-4">
                         <div className="space-y-2">
